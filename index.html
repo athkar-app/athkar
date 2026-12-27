@@ -22,6 +22,8 @@
 @font-face{font-family:"Cormorant";src:url(fonts/marcellus-latin-400-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Cormorant";src:url(fonts/marcellus-latin-400-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Cormorant";src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Naskh";src:url(fonts/noto-naskh-arabic-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Naskh";src:url(fonts/noto-naskh-arabic-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Amiri";src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Amiri";src:url(fonts/amiri-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 :root{
@@ -40,7 +42,7 @@ header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88
 .tools{display:flex;gap:2px}
 .top{display:flex;align-items:center;justify-content:space-between;max-width:720px;margin:0 auto}
 .brand{font-weight:650;font-size:1.05rem;display:flex;align-items:baseline;gap:8px}
-.brand .arb{font-family:"Amiri",serif;font-size:1.35rem;color:var(--accent);font-weight:700}
+.brand .arb{font-family:"Naskh","Amiri",serif;font-size:1.35rem;color:var(--accent);font-weight:700}
 .iconbtn{background:none;border:0;width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
 .iconbtn:hover{background:var(--soft)}
 .iconbtn svg{width:24px;height:24px}
@@ -63,7 +65,7 @@ main{max-width:720px;margin:0 auto;padding:8px 14px 48px}
 .card.done .num{background:var(--done);color:#fff}
 .ctitle{font-weight:620;font-size:.98rem;flex:1}
 .badge{font-size:.78rem;font-weight:600;color:var(--accent);background:var(--soft);padding:3px 9px;border-radius:99px;white-space:nowrap}
-.ar{font-family:"Amiri","Noto Naskh Arabic","Geeza Pro",serif;font-size:var(--ar-size);line-height:2.1;direction:rtl;text-align:right;padding:14px 22px 6px;white-space:pre-line;margin:0;color:var(--ink)}
+.ar{font-family:"Naskh","Amiri",serif;font-size:var(--ar-size);line-height:2.1;direction:rtl;text-align:right;padding:14px 22px 6px;white-space:pre-line;margin:0;color:var(--ink)}
 .sv{font-size:var(--sv-size);line-height:1.65;color:var(--sv-ink);padding:14px 22px 2px;margin:0;white-space:pre-line;position:relative}
 .sv::before{content:"";position:absolute;top:2px;left:22px;width:36px;height:2px;border-radius:2px;background:var(--accent);opacity:.35}
 body.hide-sv .sv{display:none}
@@ -226,7 +228,7 @@ body.evening .dlg h3{color:var(--gold)}
 .fin-kicker{margin:0;font-family:"Cormorant",serif;font-style:italic;font-size:1.05rem;color:var(--muted)}
 .fin-title{margin:2px 0 14px;font-family:"Cormorant",serif;font-weight:600;font-size:1.75rem;line-height:1.15;background:linear-gradient(135deg,var(--gold-lo),var(--gold) 50%,var(--gold-lo));-webkit-background-clip:text;background-clip:text;color:transparent}
 body.evening .fin-title{background:linear-gradient(135deg,var(--gold),var(--gold-hi) 50%,var(--gold));-webkit-background-clip:text;background-clip:text}
-.fin-ar{font-family:"Amiri",serif;font-size:1.6rem;line-height:2;direction:rtl;margin:0 0 6px;color:var(--ink)}
+.fin-ar{font-family:"Naskh","Amiri",serif;font-size:1.6rem;line-height:2;direction:rtl;margin:0 0 6px;color:var(--ink)}
 .fin-sv{margin:0 auto;max-width:34em;color:var(--sv-ink);font-size:1.02rem;line-height:1.6}
 .orn{margin:18px auto 14px;color:var(--gold);font-size:.85rem;background:linear-gradient(var(--frame),var(--frame)) left center/calc(50% - 18px) 1px no-repeat,linear-gradient(var(--frame),var(--frame)) right center/calc(50% - 18px) 1px no-repeat}
 .fin-lead{margin:0 0 10px;font-family:"Cormorant",serif;font-size:1.2rem;font-weight:600}
@@ -235,7 +237,7 @@ body.evening .fin-title{background:linear-gradient(135deg,var(--gold),var(--gold
 .fin-news li::before{content:"✦";position:absolute;left:4px;top:10px;color:var(--gold)}
 .fin-news small{display:block;color:var(--muted);font-size:.78rem;margin-top:2px}
 .fin-verse{margin:20px auto 6px;padding:14px 16px;border-radius:18px;border:1px solid var(--frame);max-width:30em}
-.fin-verse .ar2{font-family:"Amiri",serif;font-size:1.55rem;margin:0;direction:rtl;color:var(--gold-lo)}
+.fin-verse .ar2{font-family:"Naskh","Amiri",serif;font-size:1.55rem;margin:0;direction:rtl;color:var(--gold-lo)}
 body.evening .fin-verse .ar2{color:var(--gold-hi)}
 .fin-verse .sv2{margin:4px 0 0;font-family:"Cormorant",serif;font-style:italic;font-size:1.1rem;color:var(--sv-ink)}
 .fin-close{margin:14px auto 0;max-width:30em;color:var(--sv-ink);font-family:"Cormorant",serif;font-size:1.15rem;font-style:italic}
