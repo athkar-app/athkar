@@ -223,7 +223,7 @@
       if (x.scroll.verses.length > 1 || x.id.includes("kursi")) { const hint = document.createElement("span"); hint.className = "shint"; hint.textContent = "Scrolla ↓"; ft.appendChild(hint); ft.addEventListener("scroll", () => { hint.style.opacity = ft.scrollTop > 20 ? 0 : 1; }); requestAnimationFrame(() => requestAnimationFrame(() => { if (ft.scrollHeight - ft.clientHeight < 40) hint.remove(); })); }
     }
     const an = audioNote(x.id);
-    if (an) { const p = el.querySelector(".anote"); p.textContent = "🔊 " + an; p.hidden = false; }
+    if (an && el.querySelector(".anote")) { const p = el.querySelector(".anote"); p.textContent = "🔊 " + an; p.hidden = false; }
     const md = el.querySelector(".markdone");
     if (done) md.classList.add("confirmed"); // Klar-knappen ligger kvar, i bekräftat läge
     setCounter(el, x);
@@ -746,7 +746,7 @@
     stopAll();
     const file = AUDIO[x.id] && typeof AUDIO[x.id] === "object" ? AUDIO[x.id][session] : AUDIO[x.id];
     const an = el.querySelector(".anote");
-    if (an.textContent) an.hidden = false;
+    if (an && an.textContent) an.hidden = false;
     btn.classList.add("playing");
     btn.querySelector("span").textContent = "Stoppa";
     current = { btn };

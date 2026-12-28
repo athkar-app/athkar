@@ -1,5 +1,5 @@
 // Gör appen tillgänglig utan internet. Höj versionen när filerna ändras.
-const CACHE = "adhkar-v78";
+const CACHE = "adhkar-v79";
 // Nattens ljud ligger i en egen cache som appen fyller när nattfliken slås på.
 const NIGHT = "adhkar-night-1";
 const FILES = [
