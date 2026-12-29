@@ -14,8 +14,14 @@
   const audioNote = (id) => (NOTES[session] && NOTES[session][id]) || (NOTES.all && NOTES.all[id]) || "";
 
   // ---------- Inställningar ----------
-  const settings = Object.assign({ theme: "classic", mode: "focus", showSrc: false, showSv: true, nightTab: false, size: "m", sizeList: "s", vibrate: true }, store.get("settings", {}));
+  const settings = Object.assign({ theme: "classic", mode: "focus", showSrc: false, showSv: true, arOnly: false, low: "sv", nightTab: false, size: "m", sizeList: "s", vibrate: true }, store.get("settings", {}));
   const saveSettings = () => store.set("settings", settings);
+  if (!settings.v5) { // "Visa svensk översättning" ersattes av "Visa endast arabisk text"
+    settings.arOnly = settings.showSv === false;
+    settings.low = settings.low === "tr" ? "tr" : "sv";
+    settings.v5 = true;
+    saveSettings();
+  }
   if (!settings.v4) { // källan är dold från början; man kan slå på den i inställningarna
     settings.showSrc = false;
     settings.v4 = true;
@@ -37,14 +43,15 @@
   const curSize = () => (settings.mode === "list" ? settings.sizeList || "s" : settings.size);
   const SIZES = { s: ["1.5rem", ".95rem"], m: ["1.85rem", "1.02rem"], l: ["2.3rem", "1.15rem"] };
   function applySettings() {
-    document.body.classList.toggle("hide-sv", !settings.showSv);
+    document.body.classList.toggle("ar-only", !!settings.arOnly);
+    document.body.classList.toggle("low-tr", settings.low === "tr");
     document.body.classList.toggle("hide-src", !settings.showSrc);
     $("#showSrc").checked = settings.showSrc;
     // Textstorleken sparas för fokus och lista var för sig. Listan börjar på minsta.
     const sz = curSize();
     document.documentElement.style.setProperty("--ar-size", SIZES[sz][0]);
     document.documentElement.style.setProperty("--sv-size", SIZES[sz][1]);
-    $("#showSv").checked = settings.showSv;
+    $("#arOnly").checked = !!settings.arOnly;
     $("#nightTab").checked = settings.nightTab;
     $("#tab-n").hidden = !settings.nightTab;
     $(".tabs").classList.toggle("three", !!settings.nightTab);
@@ -94,6 +101,48 @@
 
   const items = () => window.ADHKAR.filter((x) => session === "n" ? x.only === "n" : (!x.only || x.only === session));
   const pick = (obj) => obj[session] || obj.a;
+  // ---------- Uttal (translitteration) ----------
+  const TR = window.TRANSLIT || {};
+  const trText = (x) => { const t = TR[x.id]; if (!t) return ""; if (typeof t === "string") return t;
+    if (t.verses) { const L = []; if (t.head) L.push(t.head); t.verses.forEach((v, i) => L.push(t.verses.length > 1 ? x.scroll.verses[i][1] + ". " + v : v)); L.push("(" + x.scroll.ref + ")"); return L.join("\n"); }
+    return t[session] || t.s || ""; };
+  const ICON_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2" opacity=".55"/><path d="M12 11v5.2"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
+  // Växeln Betydelse | Uttal, med ⓘ bredvid när Uttal är valt
+  function lowSwitch() {
+    const w = document.createElement("div"); w.className = "lsw";
+    w.innerHTML = '<span></span><div class="lseg" role="group" aria-label="Visa under arabiskan"><button type="button" data-v="sv">Betydelse</button><button type="button" data-v="tr">Uttal</button></div><button type="button" class="qinfo" aria-label="Så läser du uttalet">' + ICON_INFO + '</button>';
+    w.querySelectorAll("[data-v]").forEach((b) => { b.setAttribute("aria-pressed", b.dataset.v === settings.low); b.addEventListener("click", (e) => { e.stopPropagation(); setLow(b.dataset.v); }); });
+    w.querySelector(".qinfo").addEventListener("click", (e) => { e.stopPropagation(); openGuide(); });
+    return w;
+  }
+  function setLow(v) {
+    if (settings.low === v) return;
+    settings.low = v; saveSettings();
+    document.body.classList.toggle("low-tr", v === "tr");
+    document.querySelectorAll(".lsw [data-v]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.v === v));
+    layoutFocus();
+    if (v === "tr" && !store.get("guideSeen", false)) openGuide();
+  }
+  // Förklaringen "Så läser du uttalet"
+  const GUIDE = [["ā ī ū", "Lång vokal – dra ut ljudet: <i>lā</i> = ”laa”"], ["<b class=big>ʿ</b>", "ʿayn – ett pressat ljud djupt i halsen: <i>ʿalā</i>"],
+    ["<b class=big>ʾ</b>", "Ett kort stopp i rösten, som mellan a och a i ”ja-a”: <i>shayʾ</i>"], ["ḥ", "Ett starkt, hest h från halsen"], ["kh", "Som ch i tyska ”Bach”"],
+    ["dh", "Som th i engelska ”this”"], ["th", "Som th i engelska ”think”"], ["gh", "Som ett skorrande franskt r"], ["ṣ ḍ ṭ ẓ", "”Tunga” varianter av s, d, t och z – med djupare ljud"],
+    ["q", "Ett k längre bak i halsen"], ["l-", "Bindestreck visar att ord hör ihop och uttalas i ett: <i>fī n-nāri</i> = ”fin-naari”"]];
+  let guideEl = null;
+  function openGuide() {
+    store.set("guideSeen", true);
+    if (!guideEl) {
+      guideEl = document.createElement("div"); guideEl.className = "pguide"; guideEl.hidden = true;
+      guideEl.innerHTML = '<div class="pgbox" role="dialog" aria-modal="true" aria-labelledby="pgT"><div class="pghead"><h4 id="pgT">Så läser du uttalet</h4><button class="iconbtn pgclose" aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><dl>' +
+        GUIDE.map(([a, b]) => "<dt>" + a + "</dt><dd>" + b + "</dd>").join("") + '</dl><p class="pgtip">Lyssna gärna på ljudet samtidigt – det är det bästa sättet att lära sig uttalet.</p></div>';
+      guideEl.addEventListener("click", (e) => { if (e.target === guideEl || e.target.closest(".pgclose")) guideEl.hidden = true; });
+      document.body.appendChild(guideEl);
+    }
+    guideEl.hidden = false;
+    guideEl.querySelector(".pgbox").scrollTop = 0;
+  }
+  // Versmarkeringar ۝ i guld
+  const arMarks = (node, text) => { node.textContent = ""; text.split(/(۝[٠-٩]+)/).forEach((part) => { if (/^۝/.test(part)) { const m = document.createElement("span"); m.className = "vmark"; m.textContent = part; node.appendChild(m); } else if (part) node.appendChild(document.createTextNode(part)); }); };
 
   // ---------- Rendera ----------
   function render() {
@@ -142,14 +191,14 @@
     el.innerHTML = `
       <div class="chead"><div class="num">${done ? "✓" : focusIdx + 1}</div><div class="ctitle"></div><div class="badge">${times}</div></div>
       <div class="ftext" role="button" aria-label="Tryck för att räkna">
-        <div class="fit"><p class="how" hidden></p><p class="ar" lang="ar"></p><p class="sv"></p><button class="trbtn" hidden>Visa översättning</button><p class="srcline"></p><p class="anote" hidden></p></div>
+        <div class="fit"><p class="how" hidden></p><p class="ar" lang="ar"></p><p class="sv"></p><p class="tr"></p><button class="trbtn" hidden>Visa betydelse och uttal</button><p class="srcline"></p><p class="anote" hidden></p></div>
         <div class="sheet" hidden>
           <button class="iconbtn sclose" aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
           <h4>Belöning & kunskap</h4><p class="ft"></p><p class="src"></p>
         </div>
         <div class="sheet trsheet" hidden>
           <button class="iconbtn tclose" aria-label="Stäng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-          <h4>Översättning</h4><p class="tt"></p>
+          <h4 class="tth"></h4><div class="tsw"></div><p class="tt"></p><p class="tt ttr"></p>
         </div>
       </div>
       <div class="frow">
@@ -168,8 +217,10 @@
       </div>`;
     setText(el.querySelector(".ctitle"), x.title);
     if (x.how) { const hw = el.querySelector(".how"); hw.textContent = x.how; hw.hidden = false; }
-    el.querySelector(".ar").textContent = pick(x.ar);
+    arMarks(el.querySelector(".ar"), pick(x.ar));
     setText(el.querySelector(".sv"), pick(x.sv));
+    el.querySelector(".tr").textContent = trText(x);
+    if (!x.scroll) el.querySelector(".sv").before(lowSwitch());
     setText(el.querySelector(".ft"), x.fadl);
     el.querySelector(".src").textContent = "Källa: " + x.source;
     el.querySelector(".srcline").textContent = "Källa: " + x.source;
@@ -188,12 +239,15 @@
         fit.querySelector(".vhead .sv").remove(); }
       fit.querySelectorAll(".vv").forEach((v, i) => {
         const [ar, n] = x.scroll.verses[i];
-        v.querySelector(".ar").textContent = clean(ar) + "\u00a0۝" + AR(n);
+        arMarks(v.querySelector(".ar"), clean(ar) + "\u00a0۝" + AR(n));
       });
       fit.querySelector(".vref").textContent = "(" + x.scroll.ref + ")";
       // Översättningen ligger separat, bakom knappen – vers för vers med nummer
       const trs = el.querySelector(".trsheet"), tb = document.createElement("button");
-      tb.className = "trbtn"; tb.textContent = "Visa översättning"; fit.appendChild(tb);
+      tb.className = "trbtn"; tb.textContent = "Visa betydelse och uttal"; fit.appendChild(tb);
+      el.querySelector(".tth").textContent = x.title;
+      el.querySelector(".tsw").appendChild(lowSwitch());
+      el.querySelector(".ttr").textContent = trText(x);
       const lines = [];
       if (x.scroll.head && x.scroll.head[1]) lines.push(x.scroll.head[1]);
       x.scroll.verses.forEach(([, n, sv]) => lines.push(x.scroll.verses.length > 1 ? n + ". " + sv : sv));
@@ -247,7 +301,7 @@
       tb.addEventListener("click", (e) => { e.stopPropagation(); toggleSheet(false); trs.hidden = false; });
       el.querySelector(".tclose").addEventListener("click", (e) => { e.stopPropagation(); trs.hidden = true; });
     }
-    el.querySelector(".ftext").addEventListener("click", (e) => { if (x.scroll || !sheet.hidden || !trs.hidden || e.target.closest(".sheet")) return; tap(el, x, true); });
+    el.querySelector(".ftext").addEventListener("click", (e) => { if (x.scroll || !sheet.hidden || !trs.hidden || e.target.closest(".sheet, .lsw")) return; tap(el, x, true); });
     el.querySelector(".sclose").addEventListener("click", (e) => { e.stopPropagation(); toggleSheet(false); });
     rw.addEventListener("click", () => toggleSheet(sheet.hidden));
     el.querySelector(".counter").addEventListener("click", () => tap(el, x));
@@ -323,6 +377,7 @@
       <p class="how" hidden></p>
       <p class="ar" lang="ar"></p>
       <p class="sv"></p>
+      <p class="tr"></p>
       <p class="srcline"></p>
       <div class="frow lrow">
         <button class="pill play" aria-label="Lyssna">
@@ -347,8 +402,10 @@
       </div>`;
     setText(el.querySelector(".ctitle"), x.title);
     if (x.how) { const hw = el.querySelector(".how"); hw.textContent = x.how; hw.hidden = false; }
-    el.querySelector(".ar").textContent = pick(x.ar);
+    arMarks(el.querySelector(".ar"), pick(x.ar));
     setText(el.querySelector(".sv"), pick(x.sv));
+    el.querySelector(".tr").textContent = trText(x);
+    el.querySelector(".sv").before(lowSwitch());
     setText(el.querySelector(".ft"), x.fadl);
     el.querySelector(".src").textContent = "Källa: " + x.source;
     el.querySelector(".srcline").textContent = "Källa: " + x.source;
@@ -600,10 +657,11 @@
   const TOUR = [
     { sel: null, t: "Välkommen till Athkar", d: "Här gör du dina athkar på morgonen och kvällen, en du'a i taget. Den här korta genomgången visar hur appen fungerar." },
     { sel: ".tabs", t: "Morgon och kväll", d: "Välj <b>Morgon</b> eller <b>Kväll</b>. Appen väljer rätt själv efter tiden på dygnet. Det finns också en <b>nattflik</b> med athkar före sömnen – mer om den strax." },
-    { sel: ".ftext", t: "Läs och räkna", d: "Här står du'an på arabiska med svensk översättning under. <b>Tryck var som helst på texten</b> för att räkna." },
+    { sel: ".ftext", t: "Läs och räkna", d: "Här står du'an på arabiska, och under den finns betydelsen på svenska. <b>Tryck var som helst på texten</b> för att räkna." },
+    { sel: ".fit > .lsw", t: "Betydelse eller uttal", d: "Under den arabiska texten väljer du vad som visas. <b>Betydelse</b> är den svenska översättningen. <b>Uttal</b> är <i>translitteration</i> – den arabiska texten skriven med våra bokstäver, så att du kan läsa den högt även om du inte kan läsa arabiska. Tryck på INFO för att se hur bokstäverna uttalas." },
     { sel: ".counter", t: "Räknaren", d: "Här ser du hur många gånger du har sagt du'an, till exempel <b>1 av 3</b>. Du kan också trycka här för att räkna. När du är klar går appen vidare till nästa du'a av sig själv." },
     { sel: ".markdone", t: "Klar-knappen", d: "Hinner du inte räkna alla gånger, till exempel <b>100 gånger</b>, trycker du på <b>Klar</b>. Då räknas du'an som gjord och du går vidare." },
-    { sel: ".play", t: "Lyssna", d: "Tryck på <b>Lyssna</b> för att höra du'an uppläst – bra om du inte kan läsa arabiska eller vill lära dig uttalet." },
+    { sel: ".play", t: "Lyssna", d: "Tryck på <b>Lyssna</b> för att höra du'an uppläst – bra om du inte kan läsa arabiska eller vill lära dig uttalet. Lyssna gärna medan du läser uttalet, så lär du dig rätt uttal." },
     { sel: ".reward", t: "Belöning och kunskap", d: "Tryck på <b>Belöning</b> för att läsa vad Profeten ﷺ sa om du'an och vilken belöning den ger, med källa." },
     { sel: ".fcount", t: "Byt du'a", d: "Använd <b>pilarna</b> eller <b>svep åt sidan</b> för att gå fram och tillbaka mellan ad'iyah." },
     { sel: "#indexBtn", t: "Alla athkar", d: "Här ser du alla ad'iyah i en lista. Tryck på en för att gå direkt till den." },
@@ -626,6 +684,9 @@
     const curItem = items()[focusIdx];
     if (tourWasFinish || !list.querySelector(".fcard .counter") || (curItem && curItem.scroll)) { focusIdx = (tourWasFinish || (curItem && curItem.scroll)) ? plain : focusIdx; renderFocus(); }
     const sh = list.querySelector(".sheet"); if (sh) sh.hidden = true;
+    store.set("news:uttal", true); // den som går igenom genomgången behöver inte nyhetsrutan
+    document.body.classList.remove("ar-only"); // växeln ska synas i genomgången
+    layoutFocus();
     tourEl = document.createElement("div");
     tourEl.className = "tour";
     tourEl.setAttribute("role", "dialog");
@@ -678,7 +739,7 @@
     const spot = tourEl.querySelector(".spot"), bub = tourEl.querySelector(".bubble");
     bub.querySelector(".tic").innerHTML = st.sel ? "" : STAR.replace('class="star8"', 'class="star"');
     bub.querySelector("h3").textContent = st.t;
-    const p = bub.querySelector("p"); p.innerHTML = st.d.replace(/ﷺ/g, '<span class="saw">ﷺ</span>');
+    const p = bub.querySelector("p"); p.innerHTML = st.d.replace(/ﷺ/g, '<span class="saw">ﷺ</span>').replace("INFO", '<span class="tinfo">' + ICON_INFO + "</span>");
     if (st.night) {
       const nb = document.createElement("button");
       nb.className = "tnight";
@@ -722,6 +783,7 @@
     tourEl.remove(); tourEl = null;
     stopThemeDemo();
     store.set("tourDone", true);
+    applySettings();
     // tillbaka dit man var
     if (tourWasFinish) showFinishFocus();
     else if (focusIdx !== tourPrevIdx) { focusIdx = tourPrevIdx; renderFocus(); }
@@ -824,7 +886,8 @@
     settings.nightTab = e.target.checked; saveSettings(); applySettings();
     if (!settings.nightTab && session === "n") { session = (new Date().getHours() >= 3 && new Date().getHours() < 15) ? "s" : "m"; render(); }
   });
-  $("#showSv").addEventListener("change", (e) => { settings.showSv = e.target.checked; saveSettings(); applySettings(); });
+  $("#arOnly").addEventListener("change", (e) => { settings.arOnly = e.target.checked; saveSettings(); applySettings(); });
+  $("#guideBtn").addEventListener("click", () => openGuide());
   $("#showSrc").addEventListener("change", (e) => { settings.showSrc = e.target.checked; saveSettings(); applySettings(); });
   $("#vibrate").addEventListener("change", (e) => { settings.vibrate = e.target.checked; saveSettings(); if (e.target.checked) buzz(60); });
   if (!canVibrate) { const r = $("#vibrate").closest(".row"); if (r) r.hidden = true; }
@@ -878,4 +941,27 @@
   render();
   // Visa genomgången första gången appen öppnas
   if (!store.get("tourDone", false)) setTimeout(startTour, 700);
+  else if (!store.get("news:uttal", false)) setTimeout(showNews, 600);
+
+  // ---------- Nyhetsruta (visas en gång för den som redan använder appen) ----------
+  function showNews() {
+    if (tourEl || document.querySelector(".pguide.news")) return;
+    store.set("news:uttal", true);
+    const n = document.createElement("div"); n.className = "pguide news";
+    n.innerHTML = '<div class="pgbox nbox" role="dialog" aria-modal="true" aria-labelledby="nwT"><span class="ntag">Nyhet</span><h4 id="nwT">Nyhet i appen 🤍</h4>' +
+      "<p>Har du svårt att läsa arabiska, eller vill du lära dig uttalet bättre? Nu finns <b>Uttal</b>: varje du'a skriven med svenska bokstäver, så att du kan läsa med även om du inte läser arabiska.</p>" +
+      '<p class="nex">Ḥasbiya llāhu lā ilāha illā huwa …</p>' +
+      "<p>Tryck på <b>Uttal</b> under den arabiska texten. Lyssna gärna samtidigt, så lär du dig rätt uttal.</p>" +
+      '<div class="nbtns"><button class="nclose">Stäng</button><button class="nshow">Visa mig</button></div></div>';
+    document.body.appendChild(n);
+    const close = () => n.remove();
+    n.addEventListener("click", (e) => { if (e.target === n) close(); });
+    n.querySelector(".nclose").addEventListener("click", close);
+    n.querySelector(".nshow").addEventListener("click", () => {
+      close();
+      if (settings.arOnly) { settings.arOnly = false; saveSettings(); applySettings(); }
+      if (settings.low !== "tr") setLow("tr");
+      openGuide();
+    });
+  }
 })();

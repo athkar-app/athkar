@@ -68,7 +68,6 @@ main{max-width:720px;margin:0 auto;padding:8px 14px 48px}
 .ar{font-family:"Naskh","Amiri",serif;font-size:var(--ar-size);line-height:2.1;direction:rtl;text-align:right;padding:14px 22px 6px;white-space:pre-line;margin:0;color:var(--ink)}
 .sv{font-size:var(--sv-size);line-height:1.65;color:var(--sv-ink);padding:14px 22px 2px;margin:0;white-space:pre-line;position:relative}
 .sv::before{content:"";position:absolute;top:2px;left:22px;width:36px;height:2px;border-radius:2px;background:var(--accent);opacity:.35}
-body.hide-sv .sv{display:none}
 .actions{display:flex;align-items:center;gap:8px;padding:16px 16px 16px;flex-wrap:wrap}
 .pill{border:1px solid var(--line);background:transparent;color:var(--sv-ink);border-radius:99px;padding:9px 14px;display:inline-flex;align-items:center;gap:7px;font-size:.92rem;font-weight:550;min-height:44px}
 .pill svg{width:18px;height:18px;flex:none}
@@ -523,6 +522,62 @@ body.night .dhead{background:#1a1712}
 /* Krysset på Belöning och Översättning följer med när man scrollar i texten */
 .sheet .sclose,.sheet .tclose{position:sticky;top:-8px;z-index:2;background:color-mix(in srgb,var(--soft) 80%,var(--card));border-radius:50%}
 body{font-synthesis:none}
+
+/* ---------- Betydelse | Uttal ---------- */
+.lsw{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:14px 0 0}
+.lseg{display:inline-flex;border:1px solid var(--frame,var(--line));border-radius:999px;padding:2px}
+.lseg button{border:0;background:transparent;color:var(--muted);font-family:"Cormorant",serif;font-weight:500;font-size:.95rem;padding:5px 14px;border-radius:999px;min-height:32px;letter-spacing:.01em}
+.lseg button[aria-pressed="true"]{background:var(--soft);color:var(--gold-lo)}
+body.evening .lseg button[aria-pressed="true"]{color:var(--gold)}
+.qinfo{justify-self:start;margin-left:8px;width:34px;height:34px;border:0;background:transparent;color:var(--gold-lo);display:grid;place-items:center;padding:0;line-height:0;transform:translateY(-1px);transition:opacity .2s}
+body.evening .qinfo{color:var(--gold)}
+.qinfo svg{width:24px;height:24px;display:block}
+body:not(.low-tr) .qinfo{opacity:0;pointer-events:none}
+.lsw + .sv::before{display:none}
+.lsw + .sv{padding-top:12px}
+p.tr{font-family:"Cormorant",serif;font-style:italic;font-weight:500;font-size:calc(var(--sv-size) * 1.24);line-height:1.7;color:var(--gold-lo);padding:12px 22px 2px;margin:0;white-space:pre-line;letter-spacing:.01em}
+body.evening p.tr{color:var(--gold)}
+.fcard p.tr{font-size:calc(var(--sv-size) * 1.24 * min(var(--k),1.05));text-align:center;padding:12px 22px 0}
+body.low-tr .fit > .sv, body.low-tr .card .body > .sv{display:none}
+body:not(.low-tr) .fit > .tr, body:not(.low-tr) .card .body > .tr{display:none}
+body.ar-only .fit > .lsw, body.ar-only .fit > .sv, body.ar-only .fit > .tr, body.ar-only .card .body > .lsw, body.ar-only .card .body > .sv, body.ar-only .card .body > .tr{display:none}
+.trsheet .tsw .lsw{margin:2px 0 10px}
+.trsheet .tth{margin-bottom:4px}
+.trsheet .ttr{font-family:"Cormorant",serif;font-style:italic;font-weight:500;font-size:calc(var(--sv-size) * 1.24);line-height:1.7;color:var(--gold-lo)}
+body.evening .trsheet .ttr{color:var(--gold)}
+body.low-tr .trsheet .tt:not(.ttr){display:none}
+body:not(.low-tr) .trsheet .ttr{display:none}
+.vmark{color:var(--gold-lo)}
+body.evening .vmark{color:var(--gold)}
+/* ---------- Så läser du uttalet ---------- */
+.pguide{position:fixed;inset:0;z-index:90;background:rgba(8,10,18,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.pguide[hidden]{display:none}
+.pgbox{background:var(--card);color:var(--ink);border:1px solid var(--frame,var(--line));border-radius:20px;max-width:440px;width:100%;max-height:88dvh;overflow-y:auto;padding:0 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.pghead{position:sticky;top:0;background:var(--card);display:flex;justify-content:space-between;align-items:center;padding:14px 0 8px}
+.pghead h4{margin:0;font-family:"Cormorant",serif;font-weight:600;font-size:1.25rem;color:var(--gold-lo)}
+body.evening .pghead h4{color:var(--gold)}
+.pgbox dl{margin:4px 0 0;display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:baseline}
+.pgbox dt{font-family:"Cormorant",serif;font-style:italic;font-weight:500;color:var(--gold-lo);font-size:1.25rem;white-space:nowrap}
+body.evening .pgbox dt{color:var(--gold)}
+.pgbox dt .big{font-family:"Cormorant",serif;font-style:italic;font-weight:500;font-size:3rem;line-height:.4;display:inline-block;transform:translateY(.38em)}
+.pgbox dd{margin:0;font-size:.95rem;line-height:1.45;color:var(--sv-ink)}
+.pgbox dd i{font-family:"Cormorant",serif;font-weight:500;color:var(--gold-lo);font-size:1.08em}
+body.evening .pgbox dd i{color:var(--gold)}
+.pgtip{margin:16px 0 0;color:var(--muted);font-size:.9rem;line-height:1.5;border-top:1px solid var(--line);padding-top:12px}
+.tour .tinfo{display:inline-block;width:18px;height:18px;vertical-align:-3px;color:var(--gold)}
+.tour .tinfo svg{width:100%;height:100%;display:block}
+.nbox{text-align:center;padding:22px 20px 16px}
+.ntag{display:inline-block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-lo);border:1px solid var(--frame);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+body.evening .ntag{color:var(--gold)}
+.nbox h4{font-family:"Cormorant",serif;font-weight:600;font-size:1.45rem;margin:0 0 10px;color:var(--ink)}
+.nbox p{color:var(--sv-ink);line-height:1.55;margin:0 0 12px;font-size:1rem;text-align:left}
+.nbox p b{color:var(--ink)}
+.nbox .nex{font-family:"Cormorant",serif;font-style:italic;font-weight:500;color:var(--gold-lo);font-size:1.18rem;text-align:center;margin:4px 0 14px}
+body.evening .nbox .nex{color:var(--gold)}
+.nbtns{display:flex;gap:10px;margin-top:6px}
+.nbtns button{flex:1;border-radius:14px;padding:12px;font-weight:650;font-size:.98rem;min-height:46px}
+.nclose{background:transparent;border:1px solid var(--frame);color:var(--ink)}
+.nshow{border:0;color:#24180a;background:linear-gradient(135deg,var(--gold-lo),var(--gold) 45%,var(--gold-hi) 55%,var(--gold))}
 @media (min-width:600px){:root{--ar-size:2rem}}
 @supports not (background:color-mix(in srgb,red,blue)){header{background:var(--bg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -607,7 +662,9 @@ body{font-synthesis:none}
     <p class="note">Morgonen är ljus och beige i alla teman. Temat bestämmer färgen på kvällen.</p>
 
     <h3>Läsning</h3>
-    <div class="row"><label for="showSv">Visa svensk översättning</label><input type="checkbox" class="switch" id="showSv" checked></div>
+    <div class="row"><label for="arOnly">Visa endast arabisk text</label><input type="checkbox" class="switch" id="arOnly"></div>
+    <p class="note">Annars väljer du under den arabiska texten om du vill se <b>Betydelse</b> (svensk översättning) eller <b>Uttal</b> (translitteration).</p>
+    <div class="row"><span>Så läser du uttalet</span><button type="button" class="ghost" id="guideBtn">Visa</button></div>
     <div class="row"><label for="showSrc">Visa källa under varje du'a</label><input type="checkbox" class="switch" id="showSrc"></div>
     <div class="row"><span>Textstorlek</span>
       <div class="seg" id="sizeSeg">
@@ -638,6 +695,7 @@ body{font-synthesis:none}
 <script src="data.js"></script>
 <script src="finish.js"></script>
 <script src="audio/audio.js"></script>
+<script src="translit.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
