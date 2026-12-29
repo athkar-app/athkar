@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="82">
+<meta name="build" content="83">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Athkar – Morgon & Kväll</title>
 <meta name="claude:search" content="En mobilapp för morgon- och kvällsathkar (Athkar al-Sabah och Athkar al-Masa) med arabisk text och lättläst svensk översättning. Man trycker på en räknare för varje dhikr, lyssnar på texten och öppnar en ruta om belöningen med hadithkälla. Ljust tema på morgonen och mörkt på kvällen, liknar en tasbih- eller dhikr-app.">
@@ -579,6 +579,16 @@ body.evening .nbox .nex{color:var(--gold)}
 .nbtns button{flex:1;border-radius:14px;padding:12px;font-weight:650;font-size:.98rem;min-height:46px}
 .nclose{background:transparent;border:1px solid var(--frame);color:var(--ink)}
 .nshow{border:0;color:#24180a;background:linear-gradient(135deg,var(--gold-lo),var(--gold) 45%,var(--gold-hi) 55%,var(--gold))}
+.tour .bubble .tic:empty + h3{padding-right:90px;line-height:1.15}
+.tour .tinstall{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.tour .tinst{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:.95rem;line-height:1.5;color:var(--ink)}
+.tour .tinst i{color:var(--gold-lo)}
+body.evening .tour .tinst i{color:var(--gold)}
+.tour .tshare{display:inline-block;width:17px;height:17px;vertical-align:-3px;color:var(--gold-lo)}
+body.evening .tour .tshare{color:var(--gold)}
+.tour .tshare svg{width:100%;height:100%;display:block}
+.tour .tinote{font-size:.88rem;color:var(--muted);line-height:1.45}
+.tour .tinstall .tnight{align-self:flex-start;margin-top:2px}
 @media (min-width:600px){:root{--ar-size:2rem}}
 @supports not (background:color-mix(in srgb,red,blue)){header{background:var(--bg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -693,10 +703,10 @@ body.evening .nbox .nex{color:var(--gold)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=82"></script>
-<script src="finish.js?v=82"></script>
-<script src="audio/audio.js?v=82"></script>
-<script src="translit.js?v=82"></script>
-<script src="app.js?v=82"></script>
+<script src="data.js?v=83"></script>
+<script src="finish.js?v=83"></script>
+<script src="audio/audio.js?v=83"></script>
+<script src="translit.js?v=83"></script>
+<script src="app.js?v=83"></script>
 </body>
 </html>

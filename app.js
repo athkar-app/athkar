@@ -9,7 +9,7 @@
 
   // Om sidan och koden kommer från olika versioner (kan hända precis när en uppdatering läggs ut)
   // hämtas allt på nytt och sidan laddas om en gång.
-  const BUILD = "82";
+  const BUILD = "83";
   const pageBuild = (document.querySelector('meta[name="build"]') || {}).content;
   if (pageBuild !== BUILD) {
     let tried = false; try { tried = sessionStorage.getItem("adhkar:fix") === BUILD; sessionStorage.setItem("adhkar:fix", BUILD); } catch (e) {}
@@ -120,6 +120,7 @@
   const trText = (x) => { const t = TR[x.id]; if (!t) return ""; if (typeof t === "string") return t;
     if (t.verses) { const L = []; if (t.head) L.push(t.head); t.verses.forEach((v, i) => L.push(t.verses.length > 1 ? x.scroll.verses[i][1] + ". " + v : v)); L.push("(" + x.scroll.ref + ")"); return L.join("\n"); }
     return t[session] || t.s || ""; };
+  const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
   const ICON_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2" opacity=".55"/><path d="M12 11v5.2"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
   // Växeln Betydelse | Uttal, med ⓘ bredvid när Uttal är valt
   function lowSwitch() {
@@ -679,11 +680,12 @@
     { sel: ".reward", t: "Belöning och kunskap", d: "Tryck på <b>Belöning</b> för att läsa vad Profeten ﷺ sa om du'an och vilken belöning den ger, med källa." },
     { sel: ".fcount", t: "Byt du'a", d: "Använd <b>pilarna</b> eller <b>svep åt sidan</b> för att gå fram och tillbaka mellan ad'iyah." },
     { sel: "#indexBtn", t: "Alla athkar", d: "Här ser du alla ad'iyah i en lista. Tryck på en för att gå direkt till den." },
-    { sel: "#settingsBtn", t: "Inställningar", d: "Just nu är appen i <b>fokusläge</b>: en du'a i taget på hela skärmen. Under inställningar kan du byta till <b>lista</b>. Då ligger alla ad'iyah under varandra och du <b>scrollar</b> neråt som vanligt. Här ändrar du också <b>textstorlek</b>, tema och om översättningen ska visas." },
+    { sel: "#settingsBtn", t: "Inställningar", d: "Just nu är appen i <b>fokusläge</b>: en du'a i taget på hela skärmen. Under inställningar kan du byta till <b>lista</b>. Då ligger alla ad'iyah under varandra och du <b>scrollar</b> neråt som vanligt. Här ändrar du också <b>textstorlek</b>, tema och om du vill se <b>endast arabisk text</b>." },
     { sel: "#settingsBtn", night: true, t: "Nattfliken", d: "Vill du läsa athkar innan du somnar kan du slå på en <b>nattflik</b> under <b>Inställningar → Visa nattflik</b>. Där finns bland annat Ayat al-Kursi, de två sista verserna i al-Baqara, Surat al-Mulk och Profetens ﷺ ad'iyah före sömnen – i helt svart, lugnt för ögonen." },
     { sel: null, demo: "themes", t: "Välj ditt tema", d: "Appen har fyra teman. Morgonen är alltid ljus och beige, och temat bestämmer färgen på kvällen. Du väljer tema under <b>inställningar</b>." },
+    { sel: "#settingsBtn", install: true, t: "Glöm inte att installera appen", d: "Lägg appen på hemskärmen, så öppnar du den med ett tryck som en vanlig app – och den fungerar även utan internet." },
     { sel: null, t: "Nu är du redo", d: "Må Allah underlätta för dig och acceptera din dhikr. 🤍" }
-  ];
+  ].filter((st) => !(st.install && isApp)); // redan installerad → hoppa över påminnelsen
   var tourEl = null, tourStep = 0, tourWasFinish = false, tourPrevIdx = 0;
   function startTour() {
     if (settings.mode !== "focus") { settings.mode = "focus"; saveSettings(); applySettings(); render(); }
@@ -761,6 +763,19 @@
       lab();
       nb.addEventListener("click", (e) => { e.stopPropagation(); settings.nightTab = !settings.nightTab; saveSettings(); applySettings(); lab(); });
       p.appendChild(document.createElement("br")); p.appendChild(nb);
+    }
+    if (st.install) {
+      const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua);
+      const IOS = '<div class="tinst"><b>iPhone:</b> öppna sidan i <b>Safari</b> → tryck på Dela-knappen <span class="tshare">' + ICON_SHARE + '</span> → <i>Lägg till på hemskärmen</i>.</div>';
+      const AND = '<div class="tinst"><b>Android:</b> öppna sidan i <b>Chrome</b> → tryck på menyn <b>⋮</b> uppe till höger → <i>Installera app</i> eller <i>Lägg till på startskärmen</i>.</div>';
+      const box = document.createElement("div"); box.className = "tinstall";
+      box.innerHTML = (ios ? IOS : android ? AND : IOS + AND) + '<div class="tinote">Du hittar instruktionen även under <b>Inställningar</b> → <i>Ladda ner till hemskärmen</i>.</div>';
+      if (deferred) {
+        const ib = document.createElement("button"); ib.className = "tnight"; ib.textContent = "Installera nu";
+        ib.addEventListener("click", async (e) => { e.stopPropagation(); if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("#installBtn").hidden = true; ib.remove(); });
+        box.appendChild(ib);
+      }
+      p.appendChild(box);
     }
     let chips = bub.querySelector(".tchips");
     if (st.demo === "themes") {
