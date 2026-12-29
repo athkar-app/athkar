@@ -7,6 +7,20 @@
     set(k, v) { try { localStorage.setItem("adhkar:" + k, JSON.stringify(v)); } catch (e) {} }
   };
 
+  // Om sidan och koden kommer från olika versioner (kan hända precis när en uppdatering läggs ut)
+  // hämtas allt på nytt och sidan laddas om en gång.
+  const BUILD = "81";
+  const pageBuild = (document.querySelector('meta[name="build"]') || {}).content;
+  if (pageBuild !== BUILD) {
+    let tried = false; try { tried = sessionStorage.getItem("adhkar:fix") === BUILD; sessionStorage.setItem("adhkar:fix", BUILD); } catch (e) {}
+    if (!tried) {
+      const urls = ["./", "index.html", "app.js", "data.js", "translit.js", "finish.js", "audio/audio.js"];
+      Promise.all(urls.map((u) => fetch(u, { cache: "reload" }).catch(() => {})))
+        .then(() => (window.caches ? caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("adhkar-v")).map((k) => caches.delete(k)))) : null))
+        .finally(() => location.reload());
+      return;
+    }
+  }
   const $ = (s) => document.querySelector(s);
   const list = $("#list");
   const AUDIO = window.AUDIO || {};
