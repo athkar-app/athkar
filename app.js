@@ -9,7 +9,7 @@
 
   // Om sidan och koden kommer från olika versioner (kan hända precis när en uppdatering läggs ut)
   // hämtas allt på nytt och sidan laddas om en gång.
-  const BUILD = "81";
+  const BUILD = "82";
   const pageBuild = (document.querySelector('meta[name="build"]') || {}).content;
   if (pageBuild !== BUILD) {
     let tried = false; try { tried = sessionStorage.getItem("adhkar:fix") === BUILD; sessionStorage.setItem("adhkar:fix", BUILD); } catch (e) {}
@@ -901,7 +901,8 @@
     if (!settings.nightTab && session === "n") { session = (new Date().getHours() >= 3 && new Date().getHours() < 15) ? "s" : "m"; render(); }
   });
   $("#arOnly").addEventListener("change", (e) => { settings.arOnly = e.target.checked; saveSettings(); applySettings(); });
-  $("#guideBtn").addEventListener("click", () => openGuide());
+  // Inställningarna ligger överst på skärmen, så de stängs först – annars hamnar förklaringen bakom
+  $("#guideBtn").addEventListener("click", () => { if (dlg.open) dlg.close(); setTimeout(openGuide, 150); });
   $("#showSrc").addEventListener("change", (e) => { settings.showSrc = e.target.checked; saveSettings(); applySettings(); });
   $("#vibrate").addEventListener("change", (e) => { settings.vibrate = e.target.checked; saveSettings(); if (e.target.checked) buzz(60); });
   if (!canVibrate) { const r = $("#vibrate").closest(".row"); if (r) r.hidden = true; }
