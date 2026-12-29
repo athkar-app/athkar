@@ -9,7 +9,7 @@
 
   // Om sidan och koden kommer från olika versioner (kan hända precis när en uppdatering läggs ut)
   // hämtas allt på nytt och sidan laddas om en gång.
-  const BUILD = "83";
+  const BUILD = "84";
   const pageBuild = (document.querySelector('meta[name="build"]') || {}).content;
   if (pageBuild !== BUILD) {
     let tried = false; try { tried = sessionStorage.getItem("adhkar:fix") === BUILD; sessionStorage.setItem("adhkar:fix", BUILD); } catch (e) {}
@@ -941,6 +941,9 @@
 
   // Installera-knapp (Android/Chrome)
   let deferred = null;
+  // När appen installeras (även efter att ha avinstallerats) ska genomgången visas nästa gång den öppnas som app.
+  // Android behåller sparad data från Chrome när appen tas bort, så det måste nollställas här.
+  window.addEventListener("appinstalled", () => { store.set("appSeen", false); });
   window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = e; $("#installBtn").hidden = false; });
   $("#installBtn").addEventListener("click", async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("#installBtn").hidden = true; });
 
