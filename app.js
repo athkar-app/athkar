@@ -9,7 +9,7 @@
 
   // Om sidan och koden kommer från olika versioner (kan hända precis när en uppdatering läggs ut)
   // hämtas allt på nytt och sidan laddas om en gång.
-  const BUILD = "86";
+  const BUILD = "87";
   const pageBuild = (document.querySelector('meta[name="build"]') || {}).content;
   if (pageBuild !== BUILD) {
     let tried = false; try { tried = sessionStorage.getItem("adhkar:fix") === BUILD; sessionStorage.setItem("adhkar:fix", BUILD); } catch (e) {}
@@ -28,8 +28,13 @@
   const audioNote = (id) => (NOTES[session] && NOTES[session][id]) || (NOTES.all && NOTES.all[id]) || "";
 
   // ---------- Inställningar ----------
-  const settings = Object.assign({ theme: "classic", mode: "focus", showSrc: false, showSv: true, arOnly: false, low: "sv", nightTab: false, size: "m", sizeList: "s", vibrate: true, bw: { s: false, m: false, n: false } }, store.get("settings", {}));
+  const settings = Object.assign({ theme: "classic", mode: "focus", showSrc: false, showSv: true, arOnly: false, low: "sv", nightTab: false, size: "s", sizeList: "s", vibrate: true, bw: { s: false, m: false, n: false } }, store.get("settings", {}));
   const saveSettings = () => store.set("settings", settings);
+  if (!settings.v6) { // minsta textstorleken blev standard – den som hade mellan flyttas ner en gång
+    if (settings.size === "m") settings.size = "s";
+    settings.v6 = true;
+    saveSettings();
+  }
   if (!settings.v5) { // "Visa svensk översättning" ersattes av "Visa endast arabisk text"
     settings.arOnly = settings.showSv === false;
     settings.low = settings.low === "tr" ? "tr" : "sv";
@@ -123,6 +128,7 @@
   // ---------- Uttal (translitteration) ----------
   const TR = window.TRANSLIT || {};
   const trText = (x) => { const t = TR[x.id]; if (!t) return ""; if (typeof t === "string") return t;
+    if (t.verses && !x.scroll) return t.flat || t.verses.join(" ");
     if (t.verses) { const L = []; if (t.head) L.push(t.head); t.verses.forEach((v, i) => { const n = x.scroll.verses[i][1]; L.push(n === 0 ? "\n" + v : t.verses.length > 1 ? n + ". " + v : v); }); L.push("(" + x.scroll.ref + ")"); return L.join("\n"); }
     return t[session] || t.s || ""; };
   const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
@@ -201,7 +207,9 @@
     stopAll();
     const all = items();
     focusIdx = Math.max(0, Math.min(all.length - 1, focusIdx));
-    const x = all[focusIdx];
+    let x = all[focusIdx];
+    // Vissa kort (Blås i händerna) visas som vanligt kort i minsta textstorleken och vers för vers i större
+    if (x.scrollFrom && curSize() === "s") x = Object.assign({}, x, { scroll: null });
     if (!tourEl) store.set(posKey(), x.id);
     const done = (progress[x.id] || 0) >= x.count;
     list.innerHTML = "";
@@ -247,7 +255,7 @@
     el.querySelector(".srcline").textContent = "Källa: " + x.source;
     if (x.scroll) {
       const ft = el.querySelector(".ftext"), fit = el.querySelector(".fit");
-      ft.classList.add("scroll"); ft.removeAttribute("role"); ft.setAttribute("aria-label", "Texten, scrolla för att läsa");
+      ft.classList.add("scroll"); if (x.scrollFrom && curSize() === "m") ft.classList.add("mid"); ft.removeAttribute("role"); ft.setAttribute("aria-label", "Texten, scrolla för att läsa");
       const AR = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
       // Små pausmärken (waqf) tas bort i visningen – de såg ut som lösa bokstäver i det här typsnittet
       const clean = (t) => t.replace(/[\u06D6-\u06DC\u06DE]/g, "").replace(/\s{2,}/g, " ").trim();
@@ -708,7 +716,7 @@
     const curItem = items()[focusIdx];
     if (tourWasFinish || !list.querySelector(".fcard .counter") || (curItem && curItem.scroll)) { focusIdx = (tourWasFinish || (curItem && curItem.scroll)) ? plain : focusIdx; renderFocus(); }
     const sh = list.querySelector(".sheet"); if (sh) sh.hidden = true;
-    store.set("news:uttal", true); // den som går igenom genomgången behöver inte nyhetsrutan
+    store.set("news:uttal", true); store.set("news:lattlast", true); // den som går igenom genomgången behöver inte nyhetsrutorna
     document.body.classList.remove("ar-only"); // växeln ska synas i genomgången
     layoutFocus();
     tourEl = document.createElement("div");
@@ -931,7 +939,8 @@
   $("#vibrate").addEventListener("change", (e) => { settings.vibrate = e.target.checked; saveSettings(); if (e.target.checked) buzz(60); });
   if (!canVibrate) { const r = $("#vibrate").closest(".row"); if (r) r.hidden = true; }
 
-  document.querySelectorAll("#sizeSeg button").forEach((b) => b.addEventListener("click", () => { if (settings.mode === "list") settings.sizeList = b.dataset.size; else settings.size = b.dataset.size; saveSettings(); applySettings(); }));
+  document.querySelectorAll("#sizeSeg button").forEach((b) => b.addEventListener("click", () => { if (settings.mode === "list") settings.sizeList = b.dataset.size; else settings.size = b.dataset.size; saveSettings(); applySettings();
+    const cur = items()[focusIdx]; if (settings.mode === "focus" && cur && cur.scrollFrom) renderFocus(); }));
   document.querySelectorAll("#modeSeg button").forEach((b) => b.addEventListener("click", () => { settings.mode = b.dataset.mode; saveSettings(); applySettings(); render(); window.scrollTo({ top: 0 }); }));
   // Piltangenter i fokusläge (dator)
   document.addEventListener("keydown", (e) => {
@@ -984,8 +993,29 @@
   // Visa genomgången första gången appen öppnas
   if (!store.get("tourDone", false)) setTimeout(startTour, 700);
   else if (!store.get("news:uttal", false)) setTimeout(showNews, 600);
+  else if (!store.get("news:lattlast", false)) setTimeout(showNewsBw, 600); // en nyhet i taget
 
   // ---------- Nyhetsruta (visas en gång för den som redan använder appen) ----------
+  function showNewsBw() {
+    if (tourEl || document.querySelector(".pguide.news")) return;
+    store.set("news:lattlast", true);
+    const n = document.createElement("div"); n.className = "pguide news";
+    n.innerHTML = '<div class="pgbox nbox" role="dialog" aria-modal="true" aria-labelledby="nwT2"><span class="ntag">Nyhet</span><h4 id="nwT2">Nyhet i appen 🤍</h4>' +
+      "<p>Har du svårt att läsa texten, eller läser du ofta i starkt ljus? Nu finns <b>Lättläst läge</b>: kortet med texten blir vitt med svart text, medan färgerna runt omkring är som vanligt.</p>" +
+      '<div class="nbw" aria-hidden="true"><span class="nbw-c">بِسْمِ اللَّهِ</span></div>' +
+      "<p>Du väljer själv om det ska gälla på morgonen, kvällen eller natten, under <b>Inställningar → Lättläst läge</b>.</p>" +
+      '<div class="nbtns"><button class="nclose">Stäng</button><button class="nshow">Visa mig</button></div></div>';
+    document.body.appendChild(n);
+    const close = () => n.remove();
+    n.addEventListener("click", (e) => { if (e.target === n) close(); });
+    n.querySelector(".nclose").addEventListener("click", close);
+    n.querySelector(".nshow").addEventListener("click", () => {
+      close();
+      dlg.showModal ? dlg.showModal() : dlg.setAttribute("open", "");
+      const row = $(".bwrow");
+      setTimeout(() => { row.scrollIntoView({ block: "center", behavior: "smooth" }); row.classList.add("flash"); setTimeout(() => row.classList.remove("flash"), 2200); }, 150);
+    });
+  }
   function showNews() {
     if (tourEl || document.querySelector(".pguide.news")) return;
     store.set("news:uttal", true);

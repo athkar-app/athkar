@@ -446,4 +446,5 @@ window.ADHKAR = [
     line.replace(/[﴿﴾]/g, "").split(/\s*۝[٠-٩]+\s*/).filter(Boolean).forEach((v, k) => verses.push([v.trim(), k + 1, ""]));
   });
   x.scroll = { head: [bas, ""], verses, ref: "Koranen 112–114" };
+  x.scrollFrom = "m"; // minsta textstorleken visar kortet som vanligt, mellan och stor blir vers för vers
 })();

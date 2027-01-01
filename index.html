@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="86">
+<meta name="build" content="87">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Athkar – Morgon & Kväll</title>
 <meta name="claude:search" content="En mobilapp för morgon- och kvällsathkar (Athkar al-Sabah och Athkar al-Masa) med arabisk text och lättläst svensk översättning. Man trycker på en räknare för varje dhikr, lyssnar på texten och öppnar en ruta om belöningen med hadithkälla. Ljust tema på morgonen och mörkt på kvällen, liknar en tasbih- eller dhikr-app.">
@@ -522,6 +522,10 @@ body.night .dhead{background:#1a1712}
 .vhead.basmala .ar{text-align:center!important;text-align-last:center}
 .ftext.scroll .how{font-size:calc(var(--sv-size) * 1.05);padding:6px 22px 4px;margin:0}
 .vsep{padding:14px 18px 2px;text-align:center}
+/* Blås i händerna, mellanstorleken: ett mjukare steg upp från minsta storleken */
+.ftext.scroll.mid .vhead .ar,.ftext.scroll.mid .vv .ar{font-size:calc(var(--ar-size) * .78)!important;line-height:1.85!important}
+.ftext.scroll.mid .vv{padding:3px 18px 4px}
+.ftext.scroll.mid .how{font-size:calc(var(--sv-size) * .9)}
 .vsep .ar{font-size:calc(var(--ar-size) * .72)!important;color:var(--gold-lo);text-align:center!important;margin:0;line-height:1.6}
 body.evening .vsep .ar{color:var(--gold)}
 .vsep::after{content:"";display:block;width:56px;height:1px;margin:6px auto 0;background:var(--frame)}
@@ -599,6 +603,10 @@ body.evening .tour .tshare{color:var(--gold)}
 .bwseg button{border:1px solid var(--frame,var(--line));background:transparent;color:var(--muted);border-radius:999px;padding:7px 13px;font-size:.92rem;min-height:38px}
 .bwseg button[aria-pressed="true"]{background:var(--soft);color:var(--ink);border-color:var(--gold)}
 .bwseg button[aria-pressed="true"]::before{content:"✓ ";color:var(--gold)}
+.nbw{margin:4px auto 14px;padding:10px;border-radius:14px;background:var(--soft);display:flex;justify-content:center}
+.nbw-c{display:block;background:#fff;color:#000;border:1px solid #d8c8a6;border-radius:10px;padding:6px 22px;font-family:"Naskh","Amiri",serif;font-size:1.4rem;line-height:1.6}
+.bwrow.flash{animation:bwflash 2.2s ease}
+@keyframes bwflash{0%,100%{background:transparent}20%,70%{background:color-mix(in srgb,var(--gold) 16%,transparent)}}
 /* ---------- Lättläst läge: bakgrunden som vanligt, kortet vitt med svart text ---------- */
 body.bw .card,body.bw .fcard{--card:#fff;--ink:#000;--sv-ink:#1c1c1c;--muted:#555;--line:#e3dac8;--soft:#f4eee2;
   --gold:#8a6a2a;--gold-lo:#6b4f1a;--gold-hi:#a9843f;--accent:#8a6a2a;--accent-2:#6b4f1a;--accent-ink:#fff;--frame:#d8c8a6;
@@ -724,10 +732,10 @@ body.bw .card *,body.bw .fcard *{text-shadow:none}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=86"></script>
-<script src="finish.js?v=86"></script>
-<script src="audio/audio.js?v=86"></script>
-<script src="translit.js?v=86"></script>
-<script src="app.js?v=86"></script>
+<script src="data.js?v=87"></script>
+<script src="finish.js?v=87"></script>
+<script src="audio/audio.js?v=87"></script>
+<script src="translit.js?v=87"></script>
+<script src="app.js?v=87"></script>
 </body>
 </html>

@@ -60,6 +60,7 @@
 
     // Natt
     hander: {
+      flat: B + "\n" + IKHLAS + "\n" + FALAQ + "\n" + NAS,
       head: B,
       verses: [].concat(
         ["Surat al-Ikhlas"], IKHLAS.split(/ ?\(\d\) /).filter(Boolean),
