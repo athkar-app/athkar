@@ -9,7 +9,7 @@
 
   // Om sidan och koden kommer från olika versioner (kan hända precis när en uppdatering läggs ut)
   // hämtas allt på nytt och sidan laddas om en gång.
-  const BUILD = "84";
+  const BUILD = "85";
   const pageBuild = (document.querySelector('meta[name="build"]') || {}).content;
   if (pageBuild !== BUILD) {
     let tried = false; try { tried = sessionStorage.getItem("adhkar:fix") === BUILD; sessionStorage.setItem("adhkar:fix", BUILD); } catch (e) {}
@@ -28,7 +28,7 @@
   const audioNote = (id) => (NOTES[session] && NOTES[session][id]) || (NOTES.all && NOTES.all[id]) || "";
 
   // ---------- Inställningar ----------
-  const settings = Object.assign({ theme: "classic", mode: "focus", showSrc: false, showSv: true, arOnly: false, low: "sv", nightTab: false, size: "m", sizeList: "s", vibrate: true }, store.get("settings", {}));
+  const settings = Object.assign({ theme: "classic", mode: "focus", showSrc: false, showSv: true, arOnly: false, low: "sv", nightTab: false, size: "m", sizeList: "s", vibrate: true, bw: { s: false, m: false, n: false } }, store.get("settings", {}));
   const saveSettings = () => store.set("settings", settings);
   if (!settings.v5) { // "Visa svensk översättning" ersattes av "Visa endast arabisk text"
     settings.arOnly = settings.showSv === false;
@@ -71,6 +71,11 @@
     $(".tabs").classList.toggle("three", !!settings.nightTab);
     if (settings.nightTab) cacheNight();
     $("#vibrate").checked = settings.vibrate;
+    if (typeof settings.bw !== "object" || !settings.bw) { const on = !!settings.bw; settings.bw = { s: on, m: on, n: on }; }
+    document.querySelectorAll("#bwSeg button").forEach((b) => { b.setAttribute("aria-pressed", !!settings.bw[b.dataset.k]); b.hidden = b.dataset.k === "n" && !settings.nightTab; });
+    document.body.classList.toggle("bw", !!settings.bw[session]);
+    document.body.classList.toggle("evening", session !== "s");
+    document.body.classList.toggle("night", session === "n");
     document.querySelectorAll("#sizeSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.size === curSize()));
     document.querySelectorAll("#themeSeg button").forEach((b) => b.addEventListener("click", () => { settings.theme = b.dataset.theme; saveSettings(); applySettings(); layoutFocus(); }));
   document.querySelectorAll("#modeSeg button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === settings.mode));
@@ -165,6 +170,7 @@
     if (session === "n" && !settings.nightTab) session = (h >= 3 && h < 15 ? "s" : "m");
     document.body.classList.toggle("evening", session !== "s");
     document.body.classList.toggle("night", session === "n");
+    document.body.classList.toggle("bw", !!(settings.bw && settings.bw[session]));
     $("#tab-n").setAttribute("aria-selected", session === "n");
     $("#tab-s").setAttribute("aria-selected", session === "s");
     $("#tab-m").setAttribute("aria-selected", session === "m");
@@ -919,6 +925,7 @@
   // Inställningarna ligger överst på skärmen, så de stängs först – annars hamnar förklaringen bakom
   $("#guideBtn").addEventListener("click", () => { if (dlg.open) dlg.close(); setTimeout(openGuide, 150); });
   $("#showSrc").addEventListener("change", (e) => { settings.showSrc = e.target.checked; saveSettings(); applySettings(); });
+  document.querySelectorAll("#bwSeg button").forEach((b) => b.addEventListener("click", () => { settings.bw[b.dataset.k] = !settings.bw[b.dataset.k]; saveSettings(); applySettings(); layoutFocus(); }));
   $("#vibrate").addEventListener("change", (e) => { settings.vibrate = e.target.checked; saveSettings(); if (e.target.checked) buzz(60); });
   if (!canVibrate) { const r = $("#vibrate").closest(".row"); if (r) r.hidden = true; }
 

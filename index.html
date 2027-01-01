@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="84">
+<meta name="build" content="85">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Athkar – Morgon & Kväll</title>
 <meta name="claude:search" content="En mobilapp för morgon- och kvällsathkar (Athkar al-Sabah och Athkar al-Masa) med arabisk text och lättläst svensk översättning. Man trycker på en räknare för varje dhikr, lyssnar på texten och öppnar en ruta om belöningen med hadithkälla. Ljust tema på morgonen och mörkt på kvällen, liknar en tasbih- eller dhikr-app.">
@@ -589,6 +589,20 @@ body.evening .tour .tshare{color:var(--gold)}
 .tour .tshare svg{width:100%;height:100%;display:block}
 .tour .tinote{font-size:.88rem;color:var(--muted);line-height:1.45}
 .tour .tinstall .tnight{align-self:flex-start;margin-top:2px}
+.bwrow{flex-wrap:wrap;gap:10px}
+.bwseg{display:flex;gap:6px}
+.bwseg button{border:1px solid var(--frame,var(--line));background:transparent;color:var(--muted);border-radius:999px;padding:7px 13px;font-size:.92rem;min-height:38px}
+.bwseg button[aria-pressed="true"]{background:var(--soft);color:var(--ink);border-color:var(--gold)}
+.bwseg button[aria-pressed="true"]::before{content:"✓ ";color:var(--gold)}
+/* ---------- Lättläst läge: bakgrunden som vanligt, kortet vitt med svart text ---------- */
+body.bw .card,body.bw .fcard{--card:#fff;--ink:#000;--sv-ink:#1c1c1c;--muted:#555;--line:#e3dac8;--soft:#f4eee2;
+  --gold:#8a6a2a;--gold-lo:#6b4f1a;--gold-hi:#a9843f;--accent:#8a6a2a;--accent-2:#6b4f1a;--accent-ink:#fff;--frame:#d8c8a6;
+  --done:#2f6b4c;--done-soft:#e3efe7;--sage:#2f6b4c;--sage-bg:#e6f0e9;--amber:#8a5a1c;--amber-bg:#f5ead9;--pat:none;
+  background:#fff;color:#000}
+body.bw .fcard .ftext,body.bw .card .body{background:#fff}
+body.bw .card .counter.soft,body.bw .fcard .counter.soft{background:#f4eee2!important;color:#6b4f1a!important}
+body.bw .fcard .trsheet,body.bw .fcard .sheet{background:#fff;color:#000}
+body.bw .card *,body.bw .fcard *{text-shadow:none}
 @media (min-width:600px){:root{--ar-size:2rem}}
 @supports not (background:color-mix(in srgb,red,blue)){header{background:var(--bg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -671,6 +685,8 @@ body.evening .tour .tshare{color:var(--gold)}
       <button data-theme="grafit" aria-pressed="false"><span class="sw" style="--c:#45484f;background:linear-gradient(135deg,#e6dac4 50%,#45484f 50%)"></span>Grafit</button>
     </div>
     <p class="note">Morgonen är ljus och beige i alla teman. Temat bestämmer färgen på kvällen.</p>
+    <div class="row bwrow"><span>Lättläst läge</span><div class="bwseg" id="bwSeg" role="group" aria-label="Lättläst läge"><button type="button" data-k="s">Morgon</button><button type="button" data-k="m">Kväll</button><button type="button" data-k="n">Natt</button></div></div>
+    <p class="note">Välj var du vill ha det. Kortet med texten blir vitt med svart text, medan färgerna runt omkring är som vanligt. Bra om du har svårt att läsa eller är i starkt ljus.</p>
 
     <h3>Läsning</h3>
     <div class="row"><label for="arOnly">Visa endast arabisk text</label><input type="checkbox" class="switch" id="arOnly"></div>
@@ -703,10 +719,10 @@ body.evening .tour .tshare{color:var(--gold)}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=84"></script>
-<script src="finish.js?v=84"></script>
-<script src="audio/audio.js?v=84"></script>
-<script src="translit.js?v=84"></script>
-<script src="app.js?v=84"></script>
+<script src="data.js?v=85"></script>
+<script src="finish.js?v=85"></script>
+<script src="audio/audio.js?v=85"></script>
+<script src="translit.js?v=85"></script>
+<script src="app.js?v=85"></script>
 </body>
 </html>
