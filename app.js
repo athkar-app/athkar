@@ -9,7 +9,7 @@
 
   // Om sidan och koden kommer från olika versioner (kan hända precis när en uppdatering läggs ut)
   // hämtas allt på nytt och sidan laddas om en gång.
-  const BUILD = "87";
+  const BUILD = "88";
   const pageBuild = (document.querySelector('meta[name="build"]') || {}).content;
   if (pageBuild !== BUILD) {
     let tried = false; try { tried = sessionStorage.getItem("adhkar:fix") === BUILD; sessionStorage.setItem("adhkar:fix", BUILD); } catch (e) {}
@@ -696,8 +696,9 @@
     { sel: ".reward", t: "Belöning och kunskap", d: "Tryck på <b>Belöning</b> för att läsa vad Profeten ﷺ sa om du'an och vilken belöning den ger, med källa." },
     { sel: ".fcount", t: "Byt du'a", d: "Använd <b>pilarna</b> eller <b>svep åt sidan</b> för att gå fram och tillbaka mellan ad'iyah." },
     { sel: "#indexBtn", t: "Alla athkar", d: "Här ser du alla ad'iyah i en lista. Tryck på en för att gå direkt till den." },
-    { sel: "#settingsBtn", t: "Inställningar", d: "Just nu är appen i <b>fokusläge</b>: en du'a i taget på hela skärmen. Under inställningar kan du byta till <b>lista</b>. Då ligger alla ad'iyah under varandra och du <b>scrollar</b> neråt som vanligt. Här ändrar du också <b>textstorlek</b>, tema och om du vill se <b>endast arabisk text</b>." },
+    { sel: "#settingsBtn", t: "Inställningar", d: "Just nu är appen i <b>fokusläge</b>: en du'a i taget på hela skärmen. Under inställningar kan du byta till <b>lista</b>. Då ligger alla ad'iya under varandra och du <b>scrollar</b> neråt som vanligt. Här ändrar du också <b>textstorlek</b>, tema och om du vill se <b>endast arabisk text</b>." },
     { sel: "#settingsBtn", night: true, t: "Nattfliken", d: "Vill du läsa athkar innan du somnar kan du slå på en <b>nattflik</b> under <b>Inställningar → Visa nattflik</b>. Där finns bland annat Ayat al-Kursi, de två sista verserna i al-Baqara, Surat al-Mulk och Profetens ﷺ ad'iyah före sömnen – i helt svart, lugnt för ögonen." },
+    { sel: "#settingsBtn", t: "Lättläst läge", d: "Har du svårt att läsa texten, eller läser du i starkt ljus? Under <b>Inställningar → Lättläst läge</b> kan du göra kortet med texten <b>vitt med svart text</b>, medan färgerna runt omkring är som vanligt. Du väljer själv om det ska gälla på <b>morgonen, kvällen eller natten</b>.<span class=\"nbw tnbw\" aria-hidden=\"true\"><span class=\"nbw-c\">بِسْمِ اللَّهِ</span></span>" },
     { sel: null, demo: "themes", t: "Välj ditt tema", d: "Appen har fyra teman. Morgonen är alltid ljus och beige, och temat bestämmer färgen på kvällen. Du väljer tema under <b>inställningar</b>." },
     { sel: "#settingsBtn", install: true, t: "Glöm inte att installera appen", d: "Lägg appen på hemskärmen, så öppnar du den med ett tryck som en vanlig app – och den fungerar även utan internet." },
     { sel: null, t: "Nu är du redo", d: "Må Allah underlätta för dig och acceptera din dhikr. 🤍" }
@@ -991,6 +992,35 @@
   applySettings();
   render();
   // Visa genomgången första gången appen öppnas
+  // ---------- Vänlig påminnelse om att spara appen: i webbläsaren, varje besök utom det första ----------
+  (function installReminder() {
+    if (isApp) return;
+    const visits = store.get("webVisits", 0) + 1; store.set("webVisits", visits);
+    if (visits < 2 || store.get("installHide", false) || !store.get("tourDone", false)) return;
+    const AND = '<div class="istep"><b>Android (Chrome):</b> tryck på menyn <b>⋮</b> uppe till höger → <i>Installera app</i> eller <i>Lägg till på startskärmen</i>.</div>';
+    const IOS = '<div class="istep"><b>iPhone (Safari):</b> tryck på Dela-knappen <span class="ishare">' + ICON_SHARE + "</span> → <i>Lägg till på hemskärmen</i>.</div>";
+    const show = () => {
+      if (tourEl || document.querySelector(".pguide")) return setTimeout(show, 1500); // vänta tills nyhetsrutor är stängda
+      const n = document.createElement("div"); n.className = "pguide ipop";
+      n.innerHTML = '<div class="pgbox" role="dialog" aria-modal="true" aria-labelledby="ipT"><div class="iic">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg></div>' +
+        '<h4 id="ipT">Glöm inte att spara appen 🤍</h4>' +
+        "<p>Lägg Athkar på hemskärmen, så öppnar du den med ett tryck – precis som en vanlig app, och även utan internet.</p>" +
+        AND + IOS +
+        '<div class="ibtns"><button class="ilater">Inte nu</button>' + (deferred ? '<button class="inow">Installera nu</button>' : "") + "</div>" +
+        '<button class="inever">Visa inte igen</button></div>';
+      document.body.appendChild(n);
+      const close = () => n.remove();
+      n.addEventListener("click", (e) => { if (e.target === n) close(); });
+      n.querySelector(".ilater").addEventListener("click", close);
+      n.querySelector(".inever").addEventListener("click", () => { store.set("installHide", true); close(); });
+      const now = n.querySelector(".inow");
+      if (now) now.addEventListener("click", async () => { if (!deferred) return close(); deferred.prompt(); await deferred.userChoice; deferred = null; close(); });
+      window.addEventListener("appinstalled", close, { once: true });
+    };
+    setTimeout(show, 900);
+  })();
+
   if (!store.get("tourDone", false)) setTimeout(startTour, 700);
   else if (!store.get("news:uttal", false)) setTimeout(showNews, 600);
   else if (!store.get("news:lattlast", false)) setTimeout(showNewsBw, 600); // en nyhet i taget
