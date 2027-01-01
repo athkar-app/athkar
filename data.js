@@ -431,3 +431,19 @@ window.ADHKAR = [
     source: "al-Bukhari 247, Muslim 2710."
   }
 ];
+
+// Blås i händerna: de tre suraerna visas vers för vers som de andra Koranverserna (scroll),
+// så att textstorleken gäller fullt ut. Varje sura får en liten rubrik.
+(function () {
+  const x = window.ADHKAR.find((a) => a.id === "hander");
+  if (!x) return;
+  const [bas, ...sur] = x.ar.a.split("\n");
+  const names = [["سُورَةُ الْإِخْلَاصِ", "Surat al-Ikhlas"], ["سُورَةُ الْفَلَقِ", "Surat al-Falaq"], ["سُورَةُ النَّاسِ", "Surat an-Nas"]];
+  const svs = x.sv.a.split("\n");
+  const verses = [];
+  sur.forEach((line, i) => {
+    verses.push([names[i][0], 0, names[i][1] + "\n" + svs[i], names[i][1]]);
+    line.replace(/[﴿﴾]/g, "").split(/\s*۝[٠-٩]+\s*/).filter(Boolean).forEach((v, k) => verses.push([v.trim(), k + 1, ""]));
+  });
+  x.scroll = { head: [bas, ""], verses, ref: "Koranen 112–114" };
+})();

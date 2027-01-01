@@ -2,7 +2,7 @@
 <html lang="sv">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="85">
+<meta name="build" content="86">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Athkar – Morgon & Kväll</title>
 <meta name="claude:search" content="En mobilapp för morgon- och kvällsathkar (Athkar al-Sabah och Athkar al-Masa) med arabisk text och lättläst svensk översättning. Man trycker på en räknare för varje dhikr, lyssnar på texten och öppnar en ruta om belöningen med hadithkälla. Ljust tema på morgonen och mörkt på kvällen, liknar en tasbih- eller dhikr-app.">
@@ -520,6 +520,11 @@ body.night .dlg .seg,body.night .dlg .themes button{background:#221e17}
 .dhead .close{position:static;float:none}
 body.night .dhead{background:#1a1712}
 .vhead.basmala .ar{text-align:center!important;text-align-last:center}
+.ftext.scroll .how{font-size:calc(var(--sv-size) * 1.05);padding:6px 22px 4px;margin:0}
+.vsep{padding:14px 18px 2px;text-align:center}
+.vsep .ar{font-size:calc(var(--ar-size) * .72)!important;color:var(--gold-lo);text-align:center!important;margin:0;line-height:1.6}
+body.evening .vsep .ar{color:var(--gold)}
+.vsep::after{content:"";display:block;width:56px;height:1px;margin:6px auto 0;background:var(--frame)}
 /* Krysset på Belöning och Översättning följer med när man scrollar i texten */
 .sheet .sclose,.sheet .tclose{position:sticky;top:-8px;z-index:2;background:color-mix(in srgb,var(--soft) 80%,var(--card));border-radius:50%}
 body{font-synthesis:none}
@@ -719,10 +724,10 @@ body.bw .card *,body.bw .fcard *{text-shadow:none}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=85"></script>
-<script src="finish.js?v=85"></script>
-<script src="audio/audio.js?v=85"></script>
-<script src="translit.js?v=85"></script>
-<script src="app.js?v=85"></script>
+<script src="data.js?v=86"></script>
+<script src="finish.js?v=86"></script>
+<script src="audio/audio.js?v=86"></script>
+<script src="translit.js?v=86"></script>
+<script src="app.js?v=86"></script>
 </body>
 </html>

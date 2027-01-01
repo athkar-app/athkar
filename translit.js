@@ -59,7 +59,14 @@
     salat: "Allāhumma ṣalli wa sallim ʿalā nabiyyinā Muḥammad.",
 
     // Natt
-    hander: B + "\n" + IKHLAS + "\n" + FALAQ + "\n" + NAS,
+    hander: {
+      head: B,
+      verses: [].concat(
+        ["Surat al-Ikhlas"], IKHLAS.split(/ ?\(\d\) /).filter(Boolean),
+        ["Surat al-Falaq"], FALAQ.split(/ ?\(\d\) /).filter(Boolean),
+        ["Surat an-Nas"], NAS.split(/ ?\(\d\) /).filter(Boolean)
+      )
+    },
     "n-kursi": KURSI,
     baqara: {
       verses: [

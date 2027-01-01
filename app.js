@@ -9,7 +9,7 @@
 
   // Om sidan och koden kommer från olika versioner (kan hända precis när en uppdatering läggs ut)
   // hämtas allt på nytt och sidan laddas om en gång.
-  const BUILD = "85";
+  const BUILD = "86";
   const pageBuild = (document.querySelector('meta[name="build"]') || {}).content;
   if (pageBuild !== BUILD) {
     let tried = false; try { tried = sessionStorage.getItem("adhkar:fix") === BUILD; sessionStorage.setItem("adhkar:fix", BUILD); } catch (e) {}
@@ -123,7 +123,7 @@
   // ---------- Uttal (translitteration) ----------
   const TR = window.TRANSLIT || {};
   const trText = (x) => { const t = TR[x.id]; if (!t) return ""; if (typeof t === "string") return t;
-    if (t.verses) { const L = []; if (t.head) L.push(t.head); t.verses.forEach((v, i) => L.push(t.verses.length > 1 ? x.scroll.verses[i][1] + ". " + v : v)); L.push("(" + x.scroll.ref + ")"); return L.join("\n"); }
+    if (t.verses) { const L = []; if (t.head) L.push(t.head); t.verses.forEach((v, i) => { const n = x.scroll.verses[i][1]; L.push(n === 0 ? "\n" + v : t.verses.length > 1 ? n + ". " + v : v); }); L.push("(" + x.scroll.ref + ")"); return L.join("\n"); }
     return t[session] || t.s || ""; };
   const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
   const ICON_INFO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2" opacity=".55"/><path d="M12 11v5.2"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>';
@@ -251,16 +251,18 @@
       const AR = (n) => String(n).replace(/[0-9]/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
       // Små pausmärken (waqf) tas bort i visningen – de såg ut som lösa bokstäver i det här typsnittet
       const clean = (t) => t.replace(/[\u06D6-\u06DC\u06DE]/g, "").replace(/\s{2,}/g, " ").trim();
-      let html = "";
+      let html = x.how ? '<p class="how"></p>' : "";
       if (x.scroll.head) html += '<div class="vhead"><p class="ar" lang="ar"></p><p class="sv"></p></div>';
-      x.scroll.verses.forEach(() => { html += '<div class="vv"><p class="ar" lang="ar"></p></div>'; });
+      x.scroll.verses.forEach(([, n]) => { html += n === 0 ? '<div class="vsep"><p class="ar" lang="ar"></p></div>' : '<div class="vv"><p class="ar" lang="ar"></p></div>'; });
       html += '<p class="vref"></p>';
       fit.innerHTML = html;
+      if (x.how) fit.querySelector(".how").textContent = x.how;
       if (x.scroll.head) { fit.querySelector(".vhead .ar").textContent = clean(x.scroll.head[0]); fit.querySelector(".vhead").classList.add("basmala"); // inledningen (basmala eller a'udhu billah) i mitten
         fit.querySelector(".vhead .sv").remove(); }
-      fit.querySelectorAll(".vv").forEach((v, i) => {
+      fit.querySelectorAll(".vv, .vsep").forEach((v, i) => {
         const [ar, n] = x.scroll.verses[i];
-        arMarks(v.querySelector(".ar"), clean(ar) + "\u00a0۝" + AR(n));
+        if (n === 0) v.querySelector(".ar").textContent = ar; // surans namn som liten rubrik
+        else arMarks(v.querySelector(".ar"), clean(ar) + "\u00a0۝" + AR(n));
       });
       fit.querySelector(".vref").textContent = "(" + x.scroll.ref + ")";
       // Översättningen ligger separat, bakom knappen – vers för vers med nummer
@@ -271,7 +273,7 @@
       el.querySelector(".ttr").textContent = trText(x);
       const lines = [];
       if (x.scroll.head && x.scroll.head[1]) lines.push(x.scroll.head[1]);
-      x.scroll.verses.forEach(([, n, sv]) => lines.push(x.scroll.verses.length > 1 ? n + ". " + sv : sv));
+      x.scroll.verses.forEach(([, n, sv]) => { if (n === 0) lines.push((lines.length ? "\n" : "") + sv); else if (sv) lines.push(x.scroll.verses.length > 1 ? n + ". " + sv : sv); });
       lines.push("(" + x.scroll.ref + ")");
       el.querySelector(".tt").textContent = lines.join("\n");
       tb.addEventListener("click", (e) => { e.stopPropagation(); el.querySelector(".sheet").hidden = true; el._pin(true); trs.hidden = false; });
